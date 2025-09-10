@@ -1,0 +1,108 @@
+"use client"
+
+import { useState, useEffect } from "react"
+import { Button } from "@/components/ui/button"
+import { ThemeToggle } from "@/components/theme-toggle"
+import { Menu, X } from "lucide-react"
+import { motion, AnimatePresence } from "framer-motion"
+
+export function Navigation() {
+  const [isOpen, setIsOpen] = useState(false)
+  const [scrolled, setScrolled] = useState(false)
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setScrolled(window.scrollY > 50)
+    }
+    window.addEventListener("scroll", handleScroll)
+    return () => window.removeEventListener("scroll", handleScroll)
+  }, [])
+
+  const navItems = [
+    { name: "About", href: "#about" },
+    { name: "Projects", href: "#projects" },
+    { name: "Skills", href: "#skills" },
+    { name: "Blog", href: "#blog" },
+    { name: "Contact", href: "#contact" },
+  ]
+
+  const scrollToSection = (href: string) => {
+    const element = document.querySelector(href)
+    element?.scrollIntoView({ behavior: "smooth" })
+    setIsOpen(false)
+  }
+
+  return (
+    <motion.nav
+      initial={{ y: -100 }}
+      animate={{ y: 0 }}
+      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
+        scrolled ? "bg-background/80 backdrop-blur-md border-b" : "bg-transparent"
+      }`}
+    >
+      <div className="max-w-6xl mx-auto px-4">
+        <div className="flex items-center justify-between h-16">
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.2 }}>
+            <Button
+              variant="ghost"
+              onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+              className="text-lg font-bold"
+            >
+              Shayan Ali
+            </Button>
+          </motion.div>
+
+          {/* Desktop Navigation */}
+          <div className="hidden md:flex items-center space-x-1">
+            {navItems.map((item, index) => (
+              <motion.div
+                key={item.name}
+                initial={{ opacity: 0, y: -20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.1 * index }}
+              >
+                <Button variant="ghost" onClick={() => scrollToSection(item.href)} className="text-sm">
+                  {item.name}
+                </Button>
+              </motion.div>
+            ))}
+            <ThemeToggle />
+          </div>
+
+          {/* Mobile Navigation */}
+          <div className="md:hidden flex items-center gap-2">
+            <ThemeToggle />
+            <Button variant="ghost" size="icon" onClick={() => setIsOpen(!isOpen)}>
+              {isOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            </Button>
+          </div>
+        </div>
+
+        {/* Mobile Menu */}
+        <AnimatePresence>
+          {isOpen && (
+            <motion.div
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: "auto" }}
+              exit={{ opacity: 0, height: 0 }}
+              className="md:hidden border-t bg-background/95 backdrop-blur-md"
+            >
+              <div className="py-4 space-y-2">
+                {navItems.map((item) => (
+                  <Button
+                    key={item.name}
+                    variant="ghost"
+                    onClick={() => scrollToSection(item.href)}
+                    className="w-full justify-start"
+                  >
+                    {item.name}
+                  </Button>
+                ))}
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+    </motion.nav>
+  )
+}
